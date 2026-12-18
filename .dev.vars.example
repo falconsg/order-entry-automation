@@ -1,0 +1,13 @@
+# Secrets for running the Worker locally with `npx wrangler dev`.
+# Copy to .dev.vars (ignored by git) and fill in real values. For the deployed
+# Worker, set each one with `npx wrangler secret put <NAME>` instead.
+# These are FAKE values.
+
+# The same value as in gmail-webhook, for the route that sends orders here.
+INTAKE_SIGNING_SECRET="whsec_bm90LWEtc2VjcmV0LW9ubHktZm9yLWZpeHR1cmVzISE="
+SHOPIFY_CLIENT_SECRET="fake-shopify-client-secret"
+ANTHROPIC_API_KEY="fake-anthropic-api-key"
+GOOGLE_CLIENT_ID="000000000000-fakeclientid.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET="fake-google-client-secret"
+# 32 random bytes: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+COOKIE_KEY="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"

@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "order-entry-automation",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Lets this Worker download attachments from gmail-webhook when both run on the same domain.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+
+  // The Worker answers only on an address you add yourself. See SETUP.md, step 4.
+  "workers_dev": false,
+  "preview_urls": false,
+  // "routes": [{ "pattern": "orders.example.com", "custom_domain": true }],
+
+  // Request logging stays off because attachment links are secrets and would be in it.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+
+  // Emails, orders, sessions and the activity log, in SQLite. Its alarm does the reading.
+  "durable_objects": { "bindings": [{ "name": "ORDERS", "class_name": "OrdersObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["OrdersObject"] }],
+
+  // 20 sign-in attempts per minute per visitor.
+  "ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
+
+  // Settings that are not secret. SETUP.md explains each one and lists the secrets.
+  "vars": {
+    "BUSINESS_NAME": "Example Kitchen Supply",
+    "TIME_ZONE": "America/Chicago",
+    "APPROVER_EMAILS": "",
+    "CREATE_ENABLED": "false",
+    "SHOPIFY_STORE": "",
+    "SHOPIFY_CLIENT_ID": "",
+    "SHOPIFY_B2B": "false",
+    "LARGE_QUANTITY": "500",
+    "CLAUDE_MODEL": "claude-opus-5-5"
+  }
+}

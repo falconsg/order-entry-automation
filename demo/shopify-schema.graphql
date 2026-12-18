@@ -1,0 +1,290 @@
+# The parts of Shopify's Admin GraphQL schema, version 2026-10, that this app uses.
+# Names, types and arguments are copied from the schema Shopify publishes; the rest is left out.
+# https://shopify.dev/docs/api/admin-graphql/2026-10
+
+schema {
+  query: QueryRoot
+  mutation: Mutation
+}
+
+type QueryRoot {
+  companies(first: Int, query: String): CompanyConnection!
+  customers(first: Int, query: String): CustomerConnection!
+  draftOrder(id: ID!): DraftOrder
+  productVariants(first: Int, after: String, query: String): ProductVariantConnection!
+  orders(first: Int, reverse: Boolean, query: String): OrderConnection!
+  draftOrders(first: Int, reverse: Boolean, query: String): DraftOrderConnection!
+  shop: Shop!
+  nodes(ids: [ID!]!): [Node]!
+}
+
+type Mutation {
+  draftOrderCreate(input: DraftOrderInput!): DraftOrderCreatePayload
+}
+
+type Company implements Node {
+  id: ID!
+  name: String!
+  mainContact: CompanyContact
+  locations(first: Int): CompanyLocationConnection!
+}
+
+type CompanyConnection {
+  nodes: [Company!]!
+}
+
+type CompanyContact implements Node {
+  id: ID!
+  company: Company!
+}
+
+type CompanyLocation implements Node {
+  id: ID!
+  name: String!
+}
+
+type CompanyLocationConnection {
+  nodes: [CompanyLocation!]!
+}
+
+type Customer implements Node {
+  id: ID!
+  displayName: String!
+  defaultEmailAddress: CustomerEmailAddress
+  companyContactProfiles: [CompanyContact!]!
+}
+
+type CustomerConnection {
+  nodes: [Customer!]!
+}
+
+type CustomerEmailAddress {
+  emailAddress: String!
+}
+
+type DraftOrder implements Node {
+  id: ID!
+  name: String!
+  status: DraftOrderStatus!
+  poNumber: String
+  customer: Customer
+  purchasingEntity: PurchasingEntity
+  shippingAddress: MailingAddress
+  lineItems(first: Int): DraftOrderLineItemConnection!
+  tags: [String!]!
+  createdAt: DateTime!
+}
+
+type DraftOrderConnection {
+  nodes: [DraftOrder!]!
+}
+
+type DraftOrderCreatePayload {
+  draftOrder: DraftOrder
+  userErrors: [UserError!]!
+}
+
+type DraftOrderLineItem {
+  quantity: Int!
+  variant: ProductVariant
+  priceOverride: MoneyV2
+  originalUnitPriceSet: MoneyBag!
+}
+
+type DraftOrderLineItemConnection {
+  nodes: [DraftOrderLineItem!]!
+}
+
+type InventoryItem {
+  tracked: Boolean!
+}
+
+type MailingAddress {
+  company: String
+  address1: String
+  address2: String
+  city: String
+  provinceCode: String
+  zip: String
+  countryCodeV2: CountryCode
+}
+
+type MoneyBag {
+  shopMoney: MoneyV2!
+}
+
+type MoneyV2 {
+  amount: Decimal!
+  currencyCode: CurrencyCode!
+}
+
+interface Node {
+  id: ID!
+}
+
+type Order implements Node {
+  id: ID!
+  name: String!
+  poNumber: String
+  createdAt: DateTime!
+  cancelledAt: DateTime
+  customer: Customer
+  purchasingEntity: PurchasingEntity
+}
+
+type OrderConnection {
+  nodes: [Order!]!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type Product {
+  status: ProductStatus!
+}
+
+type ProductVariant implements Node {
+  id: ID!
+  sku: String
+  displayName: String!
+  price: Money!
+  inventoryQuantity: Int
+  inventoryPolicy: ProductVariantInventoryPolicy!
+  inventoryItem: InventoryItem!
+  product: Product!
+  contextualPricing(context: ContextualPricingContext!): ProductVariantContextualPricing!
+}
+
+type ProductVariantConnection {
+  nodes: [ProductVariant!]!
+  pageInfo: PageInfo!
+}
+
+type ProductVariantContextualPricing {
+  price: MoneyV2!
+  quantityRule: QuantityRule!
+  quantityPriceBreaks(first: Int): QuantityPriceBreakConnection!
+}
+
+type PurchasingCompany {
+  company: Company!
+  location: CompanyLocation!
+}
+
+type QuantityPriceBreak {
+  minimumQuantity: Int!
+  price: MoneyV2!
+}
+
+type QuantityPriceBreakConnection {
+  nodes: [QuantityPriceBreak!]!
+}
+
+type QuantityRule {
+  minimum: Int!
+  maximum: Int
+  increment: Int!
+}
+
+type Shop {
+  currencyCode: CurrencyCode!
+}
+
+type UserError {
+  field: [String!]
+  message: String!
+}
+
+input AttributeInput {
+  key: String!
+  value: String!
+}
+
+input ContextualPricingContext {
+  companyLocationId: ID
+}
+
+enum CountryCode {
+  AF AX AL DZ AD AO AI AG AR AM AW AC AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BV BR IO BN BG BF BI KH
+  CA CV BQ KY CF TD CL CN CX CC CO KM CG CD CK CR HR CU CW CY CZ CI DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO
+  FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT
+  JM JP JE JO KZ KE KI KP XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MQ MR MU YT MX MD MC MN ME
+  MS MA MZ MM NA NR NP NL AN NC NZ NI NE NG NU NF MK NO OM PK PS PA PG PY PE PH PN PL PT QA CM RE RO RU RW BL
+  SH KN LC MF PM WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS KR SS ES LK VC SD SR SJ SE CH SY TW TJ TZ TH
+  TL TG TK TO TT TA TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG WF EH YE ZM ZW ZZ
+}
+
+enum CurrencyCode {
+  USD EUR GBP CAD AFN ALL DZD AOA ARS AMD AWG AUD BBD AZN BDT BSD BHD BIF BYN BZD BMD BTN BAM BRL BOB BWP BND
+  BGN MMK KHR CVE XCG KYD XAF CLP CNY COP KMF CDF CRC HRK CZK DKK DJF DOP XCD EGP ERN ETB FKP XPF FJD GIP GMD
+  GHS GTQ GYD GEL GNF HTG HNL HKD HUF ISK INR IDR ILS IRR IQD JMD JPY JEP JOD KZT KES KID KWD KGS LAK LVL LBP
+  LSL LRD LYD LTL MGA MKD MOP MWK MVR MRU MXN MYR MUR MDL MAD MNT MZN NAD NPR ANG NZD NIO NGN NOK OMR PAB PKR
+  PGK PYG PEN PHP PLN QAR RON RUB RWF WST SHP SAR RSD SCR SLL SGD SDG SOS SYP ZAR KRW SSP SBD LKR SRD SZL SEK
+  CHF TWD THB TJS TZS TOP TTD TND TRY TMT UGX UAH AED UYU UZS VUV VES VND XOF YER ZMW USDC BYR STD STN VED VEF
+  XXX
+}
+
+scalar DateTime
+
+scalar Decimal
+
+input DraftOrderInput {
+  customAttributes: [AttributeInput!]
+  lineItems: [DraftOrderLineItemInput!]
+  note: String
+  shippingAddress: MailingAddressInput
+  tags: [String!]
+  visibleToCustomer: Boolean
+  purchasingEntity: PurchasingEntityInput
+  poNumber: String
+}
+
+input DraftOrderLineItemInput {
+  quantity: Int!
+  variantId: ID
+  priceOverride: MoneyInput
+}
+
+enum DraftOrderStatus {
+  COMPLETED INVOICE_SENT OPEN
+}
+
+input MailingAddressInput {
+  address1: String
+  address2: String
+  city: String
+  company: String
+  countryCode: CountryCode
+  provinceCode: String
+  zip: String
+}
+
+scalar Money
+
+input MoneyInput {
+  amount: Decimal!
+  currencyCode: CurrencyCode!
+}
+
+enum ProductStatus {
+  ACTIVE ARCHIVED DRAFT UNLISTED
+}
+
+enum ProductVariantInventoryPolicy {
+  DENY CONTINUE
+}
+
+input PurchasingCompanyInput {
+  companyId: ID!
+  companyContactId: ID!
+  companyLocationId: ID!
+}
+
+union PurchasingEntity = Customer | PurchasingCompany
+
+input PurchasingEntityInput {
+  customerId: ID
+  purchasingCompany: PurchasingCompanyInput
+}
